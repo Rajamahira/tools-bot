@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ekstraktor Email & Handle (Pipe Delimited)</title>
+    <!-- Memuat Tailwind CSS untuk styling modern dan responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Memuat Font Inter dari Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen flex flex-col antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+
+    <!-- Notifikasi Toast Melayang (Pengganti alert) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-2.5 bg-emerald-600 text-white px-4 py-3 rounded-xl shadow-lg shadow-emerald-950/50 border border-emerald-500/50 text-sm font-medium">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+        </svg>
+        <span id="toastMessage">Berhasil disalin ke clipboard!</span>
+    </div>
+
+    <!-- Header Aplikasi -->
+    <header class="border-b border-slate-800/80 bg-slate-900/50 backdrop-blur-md sticky top-0 z-10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-indigo-500/10 border border-indigo-500/20 rounded-xl text-indigo-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">Ekstraktor Email & Handle</h1>
+                    <p class="text-xs text-slate-400">Ambil nilai kolom ke-7 dari format berpemisah tanda pipa (<code class="text-indigo-400 bg-slate-800 px-1.5 py-0.5 rounded">|</code>) secara instan</p>
+                </div>
+            </div>
+            <div class="text-xs text-slate-400 bg-slate-800/60 border border-slate-700/60 px-3 py-1.5 rounded-lg self-start sm:self-auto">
+                Format: <span class="font-mono text-slate-300">Nama||MAC|Token|ID|Angka|<strong class="text-emerald-400">Target</strong>||</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-6">
+
+        <!-- Panel Pengaturan / Filter -->
+        <section class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+                
+                <!-- Opsi Filter -->
+                <div>
+                    <label for="filterMode" class="block text-xs font-medium text-slate-400 mb-1.5">Filter Data</label>
+                    <select id="filterMode" class="w-full bg-slate-950 border border-slate-700/80 text-slate-200 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition">
+                        <option value="all">Semua kolom ke-7 (Email & @Handle)</option>
+                        <option value="has_at">Hanya yang mengandung '@'</option>
+                        <option value="gmail_only">Hanya akhiran '@gmail.com'</option>
+                    </select>
+                </div>
+
+                <!-- Pemisah Output -->
+                <div>
+                    <label for="separatorMode" class="block text-xs font-medium text-slate-400 mb-1.5">Pemisah Hasil</label>
+                    <select id="separatorMode" class="w-full bg-slate-950 border border-slate-700/80 text-slate-200 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition">
+                        <option value="newline">Baris baru (Enter)</option>
+                        <option value="comma">Koma (, )</option>
+                        <option value="semicolon">Titik koma (; )</option>
+                    </select>
+                </div>
+
+                <!-- Checkbox Hapus Duplikat -->
+                <div class="flex items-center h-[42px] px-1">
+                    <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                        <input type="checkbox" id="removeDuplicates" class="w-4 h-4 rounded border-slate-700 bg-slate-950 text-indigo-500 focus:ring-indigo-500/40 focus:ring-offset-slate-900">
+                        <span class="text-sm text-slate-300">Hapus data duplikat</span>
+                    </label>
+                </div>
+
+                <!-- Tombol Ekstrak Manual -->
+                <div>
+                    <button id="btnExtract" type="button" class="w-full bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-medium text-sm px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-2 shadow-sm shadow-indigo-950/50">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                        Ekstrak Sekarang
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Area Kerja Dua Kolom (Input & Output) -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 flex-1">
+
+            <!-- Kolom Kiri: Input Data Mentah -->
+            <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-sm font-semibold text-white">1. Data Mentah (Input)</h2>
+                        <span id="inputLineCount" class="text-xs text-slate-400 bg-slate-800 px-2 py-0.5 rounded-md">0 baris</span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- Tombol Contoh Data -->
+                        <button id="btnSample" type="button" class="text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg transition">
+                            Contoh Data
+                        </button>
+
+                        <!-- Unggah File .txt -->
+                        <label for="fileUpload" class="cursor-pointer text-xs font-medium bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-slate-700 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                            </svg>
+                            Unggah .txt
+                        </label>
+                        <input type="file" id="fileUpload" accept=".txt,.csv,.log,.lua,text/plain" class="hidden">
+
+                        <!-- Tombol Bersihkan -->
+                        <button id="btnClear" type="button" title="Hapus semua teks input" class="text-xs font-medium bg-slate-800/70 hover:bg-rose-950/60 text-slate-400 hover:text-rose-300 border border-slate-700/70 hover:border-rose-800/60 px-2.5 py-1.5 rounded-lg transition">
+                            Bersihkan
+                        </button>
+                    </div>
+                </div>
+
+                <textarea id="rawInput" rows="14" placeholder="Tempel (paste) daftar baris data di sini...&#10;Contoh:&#10;Teposozeni||E8:6E:D8:CF:EE:7C|762C00C5B1493F7F66BA0150C88A5329|418633203|2|@APS_8nfgdxa31es9eftb1tq4enq81b1ckk1w||&#10;HedwigElysia||40:B3:95:45:B0:1A|X9QF02RRDLA9NDDGYS2VQ9PC54CJ8VRX|335835320|2|hunter_l4h08ys42dy2ypkc@gmail.com||" class="w-full flex-1 bg-slate-950 border border-slate-800 rounded-xl p-3.5 font-mono text-xs sm:text-sm text-slate-300 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 resize-y leading-relaxed"></textarea>
+            </div>
+
+            <!-- Kolom Kanan: Hasil Ekstraksi -->
+            <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-sm font-semibold text-white">2. Hasil Ekstraksi</h2>
+                        <span id="resultCount" class="text-xs font-semibold text-emerald-300 bg-emerald-950/80 border border-emerald-800/60 px-2.5 py-0.5 rounded-md">
+                            0 item
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <!-- Tombol Copy Hasil -->
+                        <button id="btnCopy" type="button" class="text-xs font-medium bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 shadow-sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                            </svg>
+                            Copy Hasil
+                        </button>
+
+                        <!-- Tombol Download .txt -->
+                        <button id="btnDownload" type="button" class="text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            Download .txt
+                        </button>
+                    </div>
+                </div>
+
+                <textarea id="outputResult" readonly rows="14" placeholder="Hasil email dan handle akan otomatis muncul di sini..." class="w-full flex-1 bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 font-mono text-xs sm:text-sm text-emerald-300 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 resize-y leading-relaxed"></textarea>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/60 py-4 text-center text-xs text-slate-500">
+        Semua proses dilakukan 100% lokal di browser Anda. Tidak ada data yang dikirim ke server.
+    </footer>
+
+    <!-- Logika JavaScript Aplikasi -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Referensi elemen DOM
+            const rawInput = document.getElementById('rawInput');
+            const outputResult = document.getElementById('outputResult');
+            const filterMode = document.getElementById('filterMode');
+            const separatorMode = document.getElementById('separatorMode');
+            const removeDuplicates = document.getElementById('removeDuplicates');
+
+            const inputLineCount = document.getElementById('inputLineCount');
+            const resultCount = document.getElementById('resultCount');
+
+            const btnExtract = document.getElementById('btnExtract');
+            const btnSample = document.getElementById('btnSample');
+            const btnClear = document.getElementById('btnClear');
+            const btnCopy = document.getElementById('btnCopy');
+            const btnDownload = document.getElementById('btnDownload');
+            const fileUpload = document.getElementById('fileUpload');
+
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            let toastTimer = null;
+
+            // Data sampel sesuai format pengguna
+            const sampleData = [
+                "Teposozeni||E8:6E:D8:CF:EE:7C|762C00C5B1493F7F66BA0150C88A5329|418633203|2|@APS_8nfgdxa31es9eftb1tq4enq81b1ckk1w||",
+                "HedwigElysia||40:B3:95:45:B0:1A|X9QF02RRDLA9NDDGYS2VQ9PC54CJ8VRX|335835320|2|hunter_l4h08ys42dy2ypkc@gmail.com||",
+                "MalcolmRania||80:A9:97:6A:1D:F5|P1QSTTM4F8QRMOUZ36BSMMI5RTK1L82Y|370922656|2|hunter_8hjfydbp5b63phs4@gmail.com||",
+                "AdrianaAubrette||7C:C3:A1:53:AD:12|P4D132FPH6MJEBEWBVJHJ8AYSM8RWAYH|1548795830|2|hunter_fobritrceeow5ulh@gmail.com||",
+                "TrinaVmchange||88:E9:FE:30:10:42|H00OOKJF04QCGV4ISVUBB4VOBJQ1PK2E|-1667933785|2|hunter_0dr3ncc7oe47hfio@gmail.com||",
+                "KarlonShingChi||F0:18:98:BA:EF:A9|0VDAPYSGBIBTWA81O5STW034JRBDIU59|-538383211|2|hunter_t8c92ak9zuyzpsdm@gmail.com||"
+            ].join('\n');
+
+            // Fungsi menampilkan notifikasi toast
+            function showToast(message, isError = false) {
+                toastMessage.textContent = message;
+                if (isError) {
+                    toast.classList.remove('bg-emerald-600', 'border-emerald-500/50', 'shadow-emerald-950/50');
+                    toast.classList.add('bg-rose-600', 'border-rose-500/50', 'shadow-rose-950/50');
+                } else {
+                    toast.classList.remove('bg-rose-600', 'border-rose-500/50', 'shadow-rose-950/50');
+                    toast.classList.add('bg-emerald-600', 'border-emerald-500/50', 'shadow-emerald-950/50');
+                }
+
+                toast.classList.remove('translate-y-20', 'opacity-0');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.add('translate-y-20', 'opacity-0');
+                }, 2600);
+            }
+
+            // Fungsi inti ekstraksi kolom ke-7 (indeks 6 pada array berbasis 0)
+            function processExtraction() {
+                try {
+                    const text = rawInput.value;
+                    const lines = text.split(/\r?\n/).filter(line => line.trim() !== '');
+                    inputLineCount.textContent = `${lines.length} baris`;
+
+                    const filter = filterMode.value;
+                    const dedupe = removeDuplicates.checked;
+                    const extracted = [];
+                    const seen = new Set();
+
+                    for (const line of lines) {
+                        const parts = line.split('|');
+                        // Kolom ke-7 berada pada indeks ke-6
+                        if (parts.length > 6) {
+                            const target = parts[6].trim();
+                            if (!target) continue;
+
+                            // Terapkan filter yang dipilih
+                            let isValid = false;
+                            if (filter === 'all') {
+                                isValid = true;
+                            } else if (filter === 'has_at') {
+                                isValid = target.includes('@');
+                            } else if (filter === 'gmail_only') {
+                                isValid = target.toLowerCase().endsWith('@gmail.com');
+                            }
+
+                            if (isValid) {
+                                if (dedupe) {
+                                    if (!seen.has(target)) {
+                                        seen.add(target);
+                                        extracted.push(target);
+                                    }
+                                } else {
+                                    extracted.push(target);
+                                }
+                            }
+                        }
+                    }
+
+                    // Tentukan pemisah hasil
+                    let separator = '\n';
+                    if (separatorMode.value === 'comma') separator = ', ';
+                    if (separatorMode.value === 'semicolon') separator = '; ';
+
+                    outputResult.value = extracted.join(separator);
+                    resultCount.textContent = `${extracted.length} item`;
+                } catch (err) {
+                    console.error('Terjadi kesalahan saat ekstraksi:', err);
+                    showToast('Gagal memproses teks.', true);
+                }
+            }
+
+            // Event listener real-time saat mengetik / paste atau mengubah opsi
+            rawInput.addEventListener('input', processExtraction);
+            filterMode.addEventListener('change', processExtraction);
+            separatorMode.addEventListener('change', processExtraction);
+            removeDuplicates.addEventListener('change', processExtraction);
+            btnExtract.addEventListener('click', () => {
+                processExtraction();
+                showToast('Ekstraksi diperbarui!');
+            });
+
+            // Tombol Contoh Data
+            btnSample.addEventListener('click', () => {
+                rawInput.value = sampleData;
+                processExtraction();
+                showToast('Contoh data dimuat!');
+            });
+
+            // Tombol Bersihkan
+            btnClear.addEventListener('click', () => {
+                rawInput.value = '';
+                processExtraction();
+            });
+
+            // Unggah file .txt
+            fileUpload.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    rawInput.value = event.target.result;
+                    processExtraction();
+                    showToast(`File "${file.name}" berhasil dimuat!`);
+                    fileUpload.value = ''; // Reset input agar file yang sama bisa dipilih ulang
+                };
+                reader.onerror = () => {
+                    showToast('Gagal membaca file.', true);
+                };
+                reader.readAsText(file);
+            });
+
+            // Tombol Copy Hasil (menggunakan fallback execCommand agar aman di semua environment/iframe)
+            btnCopy.addEventListener('click', () => {
+                if (!outputResult.value.trim()) {
+                    showToast('Belum ada hasil untuk disalin.', true);
+                    return;
+                }
+
+                outputResult.select();
+                outputResult.setSelectionRange(0, 999999);
+
+                try {
+                    const successful = document.execCommand('copy');
+                    if (successful) {
+                        showToast(`Berhasil menyalin ${resultCount.textContent}!`);
+                    } else if (navigator.clipboard) {
+                        navigator.clipboard.writeText(outputResult.value).then(() => {
+                            showToast(`Berhasil menyalin ${resultCount.textContent}!`);
+                        });
+                    }
+                } catch (err) {
+                    showToast('Gagal menyalin ke clipboard.', true);
+                }
+                window.getSelection().removeAllRanges();
+            });
+
+            // Tombol Download .txt
+            btnDownload.addEventListener('click', () => {
+                if (!outputResult.value.trim()) {
+                    showToast('Belum ada hasil untuk diunduh.', true);
+                    return;
+                }
+
+                const blob = new Blob([outputResult.value], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'hasil_email_handle.txt';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                showToast('File hasil_email_handle.txt diunduh!');
+            });
+        });
+    </script>
+</body>
+</html>
