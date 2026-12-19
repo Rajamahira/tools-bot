@@ -1,12 +1,13 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Perkakas Data</title>
+<meta name="claude:search" content="Kumpulan empat alat pengolah daftar teks yang berjalan di peramban: ekstraktor kolom ke-7 dari baris bersekat tanda |, pembanding dua daftar untuk mencari duplikat, pengubah format (hapus bagian setelah titik dua terakhir, tambah teks), dan pengganti tanda pemisah. Tempel daftar, hasil muncul langsung, lalu kirim hasilnya ke alat lain. Tampilan bertab, terang dan gelap, mirip list cleaner atau text toolbox.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <style>
 /* Layout: appbar + segmented tab nav di atas, satu panel alat terlihat sekaligus di bawahnya.
-   Setiap alat memakai kartu input/output yang sama sehingga ketiganya terasa satu sistem. */
+   Setiap alat memakai kartu input/output yang sama sehingga keempatnya terasa satu sistem. */
 :root {
   --bg: #f1f2f7;
   --surface: #ffffff;
@@ -19,9 +20,11 @@
   --accent-soft: #e7e5fb;
   --good: #0f766e;
   --good-bg: #dcf3ef;
+  --good-fg: #ffffff;
   --warn: #b45309;
   --warn-bg: #fdf1dc;
   --danger: #be123c;
+  --danger-fg: #ffffff;
   --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
@@ -38,9 +41,11 @@
     --accent-soft: #242a52;
     --good: #5fd4c6;
     --good-bg: #113430;
+    --good-fg: #062a26;
     --warn: #f2b45a;
     --warn-bg: #3a2c14;
     --danger: #fb7185;
+    --danger-fg: #3b0a14;
     color-scheme: dark;
   }
 }
@@ -56,9 +61,11 @@
   --accent-soft: #242a52;
   --good: #5fd4c6;
   --good-bg: #113430;
+  --good-fg: #062a26;
   --warn: #f2b45a;
   --warn-bg: #3a2c14;
   --danger: #fb7185;
+  --danger-fg: #3b0a14;
   color-scheme: dark;
 }
 
@@ -83,7 +90,7 @@ body {
   background: var(--accent-soft); color: var(--accent);
   display: flex; align-items: center; justify-content: center;
 }
-.appbar h1 { font-size: 1.35rem; line-height: 1.2; margin: 0; font-weight: 700; letter-spacing: -0.01em; }
+.appbar h1 { font-size: 1.35rem; line-height: 1.2; margin: 0; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
 .appbar p { margin: 3px 0 0; color: var(--muted); font-size: 0.86rem; max-width: 60ch; }
 
 /* ---------- tab nav ---------- */
@@ -105,6 +112,7 @@ body {
 .panel { display: flex; flex-direction: column; gap: 16px; }
 .panel-head h2 { margin: 0 0 3px; font-size: 1.1rem; font-weight: 700; letter-spacing: -0.01em; }
 .panel-head p { margin: 0; color: var(--muted); max-width: 68ch; font-size: 0.9rem; }
+.panel-head code { font-family: var(--font-mono); font-size: 0.84rem; background: var(--surface-2); padding: 1px 5px; border-radius: 5px; color: var(--fg); }
 
 /* ---------- shared controls row ---------- */
 .optrow {
@@ -112,6 +120,7 @@ body {
   align-items: end; background: var(--surface); border: 1px solid var(--line);
   border-radius: 12px; padding: 14px 16px;
 }
+.optrow.three { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); align-items: start; }
 .field-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .field-group label, .opt-title { font-weight: 600; font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
 select, input[type="text"] {
@@ -132,13 +141,20 @@ select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-
 }
 .switch input:checked + .track { background: var(--accent); }
 .switch input:checked + .track::after { transform: translateX(17px); box-shadow: none; background: var(--accent-fg); }
+.switch input:focus-visible + .track { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.opt { display: grid; gap: 6px; min-width: 0; }
+.opt { display: grid; gap: 6px; min-width: 0; align-content: start; }
+.opt .switch { height: auto; min-height: 30px; }
 .opt-hint { margin: 0; color: var(--muted); font-size: 0.8rem; }
 .opt-hint code { font-family: var(--font-mono); background: var(--surface-2); padding: 1px 5px; border-radius: 5px; }
 .field { display: flex; gap: 8px; flex-wrap: wrap; }
 .field select { flex: 0 0 auto; width: auto; }
 .field input[type="text"] { flex: 1 1 120px; }
+
+/* pasangan kolom "Ganti" dan "Menjadi" pada alat pemisah */
+.sep-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: end; }
+.sep-row input[type="text"] { text-align: center; font-size: 1rem; }
+.sep-row .arrow { color: var(--muted); padding-bottom: 9px; font-family: var(--font-mono); }
 
 /* ---------- buttons ---------- */
 button {
@@ -181,13 +197,14 @@ label.upload:hover { border-color: var(--accent); }
 
 /* ---------- comparison results ---------- */
 .results { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: start; }
-.rpanel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.rpanel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
 .rpanel-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .pill { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; }
 .pill.warn { background: var(--warn-bg); color: var(--warn); }
 .pill.good { background: var(--good-bg); color: var(--good); }
 .rpanel-head .num { font-family: var(--font-mono); font-size: 0.82rem; color: var(--muted); }
 .rpanel-foot { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.rpanel-foot .sendmenu .menu { left: 0; right: auto; }
 .rpanel pre {
   margin: 0; padding: 12px 13px; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.6;
   max-height: 300px; min-height: 60px; overflow: auto; white-space: pre; background: var(--surface-2); color: var(--fg);
@@ -199,7 +216,7 @@ label.upload:hover { border-color: var(--accent); }
 .inlist.show { display: block; }
 .inlist code { font-family: var(--font-mono); color: var(--fg); font-size: 0.8rem; }
 
-/* ---------- preview line (format tool) ---------- */
+/* ---------- preview line (alat format dan pemisah) ---------- */
 .preview-line {
   font-family: var(--font-mono); font-size: 0.84rem; background: var(--surface-2);
   border-radius: 8px; padding: 9px 11px; overflow-x: auto; white-space: nowrap; min-height: 1.4em;
@@ -239,18 +256,21 @@ label.upload:hover { border-color: var(--accent); }
 /* ---------- toast ---------- */
 .toast {
   position: fixed; right: max(18px, env(safe-area-inset-right, 0px)); bottom: max(18px, env(safe-area-inset-bottom, 0px));
-  z-index: 50; display: flex; align-items: center; gap: 9px; background: var(--good); color: #ffffff;
+  z-index: 50; display: flex; align-items: center; gap: 9px; background: var(--good); color: var(--good-fg);
   padding: 11px 16px; border-radius: 11px; box-shadow: 0 12px 30px rgba(0,0,0,.25); font-size: 0.86rem; font-weight: 500;
   max-width: calc(100vw - 36px); transform: translateY(16px); opacity: 0; pointer-events: none;
   transition: transform .22s ease, opacity .22s ease;
 }
 .toast.show { transform: translateY(0); opacity: 1; }
-.toast.error { background: var(--danger); }
+.toast.error { background: var(--danger); color: var(--danger-fg); }
 
 @media (max-width: 780px) {
   .io, .results { grid-template-columns: 1fr; }
   .summary { grid-template-columns: repeat(2, 1fr); }
-  .tab span.lbl { display: inline; }
+}
+@media (max-width: 480px) {
+  .tab { padding: 9px 8px; }
+  .tab .ic { display: none; }
 }
 @media (max-width: 420px) {
   .appbar p { display: none; }
@@ -262,6 +282,7 @@ label.upload:hover { border-color: var(--accent); }
   <symbol id="ic-extract" viewBox="0 0 24 24"><path d="M4 4h16l-6.2 7.2v6.8l-3.6 1.8v-8.6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
   <symbol id="ic-compare" viewBox="0 0 24 24"><path d="M8 3v14a2 2 0 002 2h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 21V7a2 2 0 00-2-2H4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="ic-format" viewBox="0 0 24 24"><path d="M4 6.5V4h16v2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 20h6M12 4v16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ic-sep" viewBox="0 0 24 24"><circle cx="5.5" cy="9" r="1.4" fill="currentColor"/><circle cx="5.5" cy="15" r="1.4" fill="currentColor"/><path d="M10 12h5m0 0l-2-2m2 2l-2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.5 6v12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="ic-copy" viewBox="0 0 24 24"><path d="M9 9h10v10H9zM6 15H5a1 1 0 01-1-1V5a1 1 0 011-1h9a1 1 0 011 1v1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="ic-upload" viewBox="0 0 24 24"><path d="M12 15.5V4m0 0L8 8m4-4l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="ic-download" viewBox="0 0 24 24"><path d="M12 4v11.5m0 0l-4-4m4 4l4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -275,7 +296,7 @@ label.upload:hover { border-color: var(--accent); }
     <div class="brand-mark"><svg class="ic" width="22" height="22" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4zm0 5l9 4 9-4M3 17l9 4 9-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <div>
       <h1>Perkakas Data</h1>
-      <p>Ekstrak, bandingkan, dan rapikan daftar akun Anda — tiga alat dalam satu tempat, hasilnya bisa langsung dikirim antar alat.</p>
+      <p>Ekstrak, bandingkan, rapikan, dan ganti pemisah pada daftar akun Anda. Empat alat dalam satu tempat, hasilnya bisa langsung dikirim antar alat.</p>
     </div>
   </header>
 
@@ -283,6 +304,7 @@ label.upload:hover { border-color: var(--accent); }
     <a href="#ekstrak" class="tab" data-tab="ekstrak"><svg class="ic" width="17" height="17"><use href="#ic-extract"></use></svg><span class="lbl">Ekstraktor</span></a>
     <a href="#banding" class="tab" data-tab="banding"><svg class="ic" width="17" height="17"><use href="#ic-compare"></use></svg><span class="lbl">Pembanding</span></a>
     <a href="#format" class="tab" data-tab="format"><svg class="ic" width="17" height="17"><use href="#ic-format"></use></svg><span class="lbl">Format</span></a>
+    <a href="#pemisah" class="tab" data-tab="pemisah"><svg class="ic" width="17" height="17"><use href="#ic-sep"></use></svg><span class="lbl">Pemisah</span></a>
   </nav>
 
   <main>
@@ -348,6 +370,7 @@ label.upload:hover { border-color: var(--accent); }
                 <button type="button" data-target="bd_listA">Pembanding → Daftar 1</button>
                 <button type="button" data-target="bd_listB">Pembanding → Daftar 2</button>
                 <button type="button" data-target="fm_input">Pengubah Format → Input</button>
+                <button type="button" data-target="sp_input">Pengganti Pemisah → Input</button>
               </div>
             </details>
             <span class="status" id="ek_status"></span>
@@ -404,7 +427,10 @@ label.upload:hover { border-color: var(--accent); }
             <button type="button" data-copy="bd_outDup">Salin</button>
             <details class="sendmenu" data-sendmenu="bd_outDup">
               <summary>Kirim ke <span aria-hidden="true">▾</span></summary>
-              <div class="menu"><button type="button" data-target="fm_input">Pengubah Format → Input</button></div>
+              <div class="menu">
+                <button type="button" data-target="fm_input">Pengubah Format → Input</button>
+                <button type="button" data-target="sp_input">Pengganti Pemisah → Input</button>
+              </div>
             </details>
           </div>
         </div>
@@ -416,7 +442,10 @@ label.upload:hover { border-color: var(--accent); }
             <button type="button" data-copy="bd_outUA">Salin</button>
             <details class="sendmenu" data-sendmenu="bd_outUA">
               <summary>Kirim ke <span aria-hidden="true">▾</span></summary>
-              <div class="menu"><button type="button" data-target="fm_input">Pengubah Format → Input</button></div>
+              <div class="menu">
+                <button type="button" data-target="fm_input">Pengubah Format → Input</button>
+                <button type="button" data-target="sp_input">Pengganti Pemisah → Input</button>
+              </div>
             </details>
           </div>
         </div>
@@ -428,7 +457,10 @@ label.upload:hover { border-color: var(--accent); }
             <button type="button" data-copy="bd_outUB">Salin</button>
             <details class="sendmenu" data-sendmenu="bd_outUB">
               <summary>Kirim ke <span aria-hidden="true">▾</span></summary>
-              <div class="menu"><button type="button" data-target="fm_input">Pengubah Format → Input</button></div>
+              <div class="menu">
+                <button type="button" data-target="fm_input">Pengubah Format → Input</button>
+                <button type="button" data-target="sp_input">Pengganti Pemisah → Input</button>
+              </div>
             </details>
           </div>
         </div>
@@ -444,7 +476,7 @@ label.upload:hover { border-color: var(--accent); }
         <p>Tempel daftar, lalu hapus bagian setelah titik dua terakhir dan/atau tambahkan teks di depan atau belakang setiap baris.</p>
       </div>
 
-      <div class="optrow" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">
+      <div class="optrow three">
         <div class="opt">
           <span class="opt-title">1. Hapus angka terakhir</span>
           <label class="switch" for="fm_optRemove">
@@ -496,9 +528,79 @@ label.upload:hover { border-color: var(--accent); }
               <div class="menu">
                 <button type="button" data-target="bd_listA">Pembanding → Daftar 1</button>
                 <button type="button" data-target="bd_listB">Pembanding → Daftar 2</button>
+                <button type="button" data-target="sp_input">Pengganti Pemisah → Input</button>
               </div>
             </details>
             <span class="status" id="fm_status"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PANEL 4: PENGGANTI PEMISAH ================= -->
+    <section id="panel-pemisah" class="panel" data-panel="pemisah" hidden>
+      <div class="panel-head">
+        <h2>Pengganti Pemisah</h2>
+        <p>Tempel daftar baris, lalu ganti tanda pemisah di setiap baris. Contoh: <code>KODE:nilai</code> menjadi <code>KODE|nilai</code>.</p>
+      </div>
+
+      <div class="optrow three">
+        <div class="opt">
+          <span class="opt-title">1. Tanda pemisah</span>
+          <div class="sep-row">
+            <div class="field-group">
+              <label for="sp_from">Ganti</label>
+              <input type="text" id="sp_from" value=":" maxlength="8" autocomplete="off" spellcheck="false">
+            </div>
+            <span class="arrow" aria-hidden="true">→</span>
+            <div class="field-group">
+              <label for="sp_to">Menjadi</label>
+              <input type="text" id="sp_to" value="|" maxlength="8" autocomplete="off" spellcheck="false">
+            </div>
+          </div>
+          <p class="opt-hint">Kosongkan kolom "Menjadi" untuk menghapus pemisah.</p>
+        </div>
+        <div class="opt">
+          <span class="opt-title">2. Opsi</span>
+          <label class="switch" for="sp_first"><input type="checkbox" id="sp_first"><span class="track" aria-hidden="true"></span><span>Hanya pemisah pertama per baris</span></label>
+          <label class="switch" for="sp_trim"><input type="checkbox" id="sp_trim" checked><span class="track" aria-hidden="true"></span><span>Rapikan spasi di tepi baris</span></label>
+          <label class="switch" for="sp_skip"><input type="checkbox" id="sp_skip" checked><span class="track" aria-hidden="true"></span><span>Buang baris kosong</span></label>
+        </div>
+        <div class="opt">
+          <span class="opt-title">Pratinjau baris pertama</span>
+          <div class="preview-line" id="sp_preview" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="io">
+        <div class="box">
+          <div class="box-head">
+            <label for="sp_input">Teks Asli</label>
+            <span class="count" id="sp_countIn">0 baris</span>
+          </div>
+          <textarea id="sp_input" spellcheck="false" wrap="off"></textarea>
+          <div class="actions">
+            <button type="button" id="sp_btnSample">Muat Contoh</button>
+            <button type="button" id="sp_btnSwap" title="Tukar kolom Ganti dan Menjadi, lalu jadikan hasil sebagai teks asli"><svg class="ic" width="15" height="15"><use href="#ic-swap"></use></svg>Tukar Arah</button>
+            <button type="button" id="sp_btnClear"><svg class="ic" width="15" height="15"><use href="#ic-trash"></use></svg>Kosongkan</button>
+          </div>
+        </div>
+        <div class="box">
+          <div class="box-head">
+            <label for="sp_output">Hasil</label>
+            <span class="count" id="sp_countOut">0 baris diubah</span>
+          </div>
+          <textarea id="sp_output" readonly spellcheck="false" wrap="off"></textarea>
+          <div class="actions">
+            <button type="button" class="primary" id="sp_btnCopy"><svg class="ic" width="15" height="15"><use href="#ic-copy"></use></svg>Salin Hasil</button>
+            <details class="sendmenu" id="sp_sendmenu">
+              <summary>Kirim ke <span aria-hidden="true">▾</span></summary>
+              <div class="menu">
+                <button type="button" data-target="bd_listA">Pembanding → Daftar 1</button>
+                <button type="button" data-target="bd_listB">Pembanding → Daftar 2</button>
+                <button type="button" data-target="fm_input">Pengubah Format → Input</button>
+              </div>
+            </details>
           </div>
         </div>
       </div>
@@ -518,7 +620,7 @@ label.upload:hover { border-color: var(--accent); }
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
 
-  /* ============== Toast (dipakai bersama oleh ketiga alat) ============== */
+  /* ============== Toast (dipakai bersama oleh keempat alat) ============== */
   var toastEl = $("toast"), toastMsg = $("toastMsg");
   var toastTimer = null;
   function showToast(message, isError) {
@@ -555,8 +657,8 @@ label.upload:hover { border-color: var(--accent); }
     });
   }
 
-  /* ============== Router tab (#ekstrak / #banding / #format) ============== */
-  var PANEL_NAMES = ["ekstrak", "banding", "format"];
+  /* ============== Router tab (#ekstrak / #banding / #format / #pemisah) ============== */
+  var PANEL_NAMES = ["ekstrak", "banding", "format", "pemisah"];
   var tabs = document.querySelectorAll(".tab");
   function showPanel(name) {
     document.querySelectorAll(".panel").forEach(function (p) {
@@ -579,9 +681,10 @@ label.upload:hover { border-color: var(--accent); }
   var DEST_LABEL = {
     bd_listA: "Pembanding → Daftar 1",
     bd_listB: "Pembanding → Daftar 2",
-    fm_input: "Pengubah Format → Input"
+    fm_input: "Pengubah Format → Input",
+    sp_input: "Pengganti Pemisah → Input"
   };
-  var DEST_PANEL = { bd_listA: "banding", bd_listB: "banding", fm_input: "format" };
+  var DEST_PANEL = { bd_listA: "banding", bd_listB: "banding", fm_input: "format", sp_input: "pemisah" };
 
   function flash(el) {
     el.classList.remove("flash");
@@ -626,7 +729,6 @@ label.upload:hover { border-color: var(--accent); }
     var inputLineCount = $("ek_inputLineCount"), resultCount = $("ek_resultCount");
     var btnExtract = $("ek_btnExtract"), btnSample = $("ek_btnSample"), btnClear = $("ek_btnClear");
     var btnCopy = $("ek_btnCopy"), btnDownload = $("ek_btnDownload"), fileUpload = $("ek_fileUpload");
-    var status = $("ek_status");
 
     function getDownloadsApi() {
       try {
@@ -936,6 +1038,122 @@ label.upload:hover { border-color: var(--accent); }
     [optRemove, optPos].forEach(function (el) { el.addEventListener("change", update); });
 
     wireSendMenu($("fm_sendmenu"), function () { return output.value.trim(); });
+
+    input.value = SAMPLE;
+    update();
+  })();
+
+  /* ======================================================================
+     ALAT 4 — PENGGANTI PEMISAH
+     ====================================================================== */
+  (function () {
+    var SAMPLE = [
+      "4EK8YI0NI5PQ:zyblrs874.",
+      "7LP3SL0MR6UL:syzugm218.",
+      "8EP8FA7MY1TB:slzuyo611.",
+      "3ZW5DY4ME5LM:vpteyw769.",
+      "2RP4TX0XA4PA:mebxxi425.",
+      "0PJ0SY6VW6IC:ndhcel472.",
+      "8PB2UZ1XP2MD:zspodq526.",
+      "8TO2GC1YR3XP:axwxzl898.",
+      "3JC4VX9VY2VW:zbbzei740.",
+      "9XC0KW0NW4JN:raqeun656.",
+      "2ZK4EE7HJ8TW:bsnxzu883.",
+      "5RD0IO8VV3CL:pewldr136.",
+      "7LE2LJ7KQ5SA:sffhgg262.",
+      "8JQ8FK9HE5LJ:hymtvk879.",
+      "3BG0IP6HT9NZ:jnjmin648.",
+      "4OG2DG4EL3AS:qsmigz142.",
+      "6HC9RI8IE2CR:odliku420.",
+      "1SY3VO4YM6HU:lbxhsi030.",
+      "8UF5RJ0BM1SV:yfwqmb775.",
+      "9CM2SW4RH3IQ:osloox538."
+    ].join("\n");
+
+    var input = $("sp_input"), output = $("sp_output");
+    var fromEl = $("sp_from"), toEl = $("sp_to");
+    var firstEl = $("sp_first"), trimEl = $("sp_trim"), skipEl = $("sp_skip");
+
+    /* pure:start */
+    function convertText(text, from, to, onlyFirst, trim, skipEmpty) {
+      var lines = text.split(/\r?\n/);
+      var out = [], changed = 0, nonEmpty = 0;
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i];
+        if (trim) line = line.trim();
+        if (line === "") {
+          if (!skipEmpty) out.push("");
+          continue;
+        }
+        nonEmpty++;
+        if (from !== "" && line.indexOf(from) !== -1) {
+          if (onlyFirst) {
+            var p = line.indexOf(from);
+            line = line.slice(0, p) + to + line.slice(p + from.length);
+          } else {
+            line = line.split(from).join(to);
+          }
+          changed++;
+        }
+        out.push(line);
+      }
+      return { text: out.join("\n"), changed: changed, nonEmpty: nonEmpty };
+    }
+    /* pure:end */
+
+    function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+    function renderPreview() {
+      var box = $("sp_preview");
+      var from = fromEl.value, to = toEl.value;
+      var lines = input.value.split(/\r?\n/), first = null;
+      for (var i = 0; i < lines.length; i++) {
+        var l = trimEl.checked ? lines[i].trim() : lines[i];
+        if (l !== "") { first = l; break; }
+      }
+      if (first === null) { box.textContent = "Belum ada baris."; return; }
+      if (from === "" || first.indexOf(from) === -1) { box.textContent = first; return; }
+      var parts;
+      if (firstEl.checked) {
+        var p = first.indexOf(from);
+        parts = [first.slice(0, p), first.slice(p + from.length)];
+      } else {
+        parts = first.split(from);
+      }
+      var mark = '<span class="del">' + esc(from) + '</span><span class="add">' + esc(to) + "</span>";
+      box.innerHTML = parts.map(esc).join(mark);
+    }
+
+    function update() {
+      var r = convertText(input.value, fromEl.value, toEl.value, firstEl.checked, trimEl.checked, skipEl.checked);
+      output.value = r.text;
+      $("sp_countIn").textContent = r.nonEmpty + " baris";
+      $("sp_countOut").textContent = r.changed + " baris diubah";
+      renderPreview();
+    }
+
+    [input, fromEl, toEl].forEach(function (el) { el.addEventListener("input", update); });
+    [firstEl, trimEl, skipEl].forEach(function (el) { el.addEventListener("change", update); });
+
+    $("sp_btnSwap").addEventListener("click", function () {
+      var a = fromEl.value; fromEl.value = toEl.value; toEl.value = a;
+      // Hasil dijadikan teks asli supaya konversi kebalikannya bekerja pada teks yang sudah diubah.
+      input.value = output.value;
+      update();
+      showToast("Arah ditukar. Hasil dipindah ke kolom asli.");
+    });
+
+    $("sp_btnSample").addEventListener("click", function () { input.value = SAMPLE; update(); showToast("Contoh data dimuat!"); });
+    $("sp_btnClear").addEventListener("click", function () { input.value = ""; update(); input.focus(); });
+
+    $("sp_btnCopy").addEventListener("click", function () {
+      if (!output.value.trim()) { showToast("Belum ada hasil untuk disalin.", true); return; }
+      copyText(output.value).then(function (ok) {
+        showToast(ok ? "Tersalin: " + output.value.split("\n").length + " baris." : "Gagal menyalin, pilih teks secara manual.", !ok);
+      });
+    });
+
+    wireSendMenu($("sp_sendmenu"), function () { return output.value.trim(); });
 
     input.value = SAMPLE;
     update();
